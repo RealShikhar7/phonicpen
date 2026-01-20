@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AudioPen - Transform Voice to Perfect Text</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #faf8f6;
+            min-height: 100vh;
+            color: #1a1a1a;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #fff;
+            border: 1.5px solid #ff6b35;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #ff6b35;
+        }
+
+        /* Hero Section */
+        .hero {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 40px 40px;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 72px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            color: #1a1a1a;
+            letter-spacing: -2px;
+        }
+
+        .hero-title .highlight {
+            color: #ff6b35;
+            font-style: italic;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .hero-tagline {
+            font-size: 16px;
+            color: #999;
+            margin-bottom: 32px;
+            font-weight: 500;
+        }
+
+        /* Security Badge */
+        .security-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border: 1.5px solid #86efac;
+            border-radius: 12px;
+            margin-bottom: 48px;
+            font-size: 14px;
+            color: #166534;
+            max-width: 500px;
+        }
+
+        .security-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .security-text {
+            text-align: left;
+            line-height: 1.5;
+        }
+
+        .security-text strong {
+            font-weight: 700;
+            color: #15803d;
+        }
+
+        /* Recording Card */
+        .recording-card {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            padding: 60px 48px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            position: relative;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .recording-card::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 80px;
+            background: linear-gradient(to bottom, transparent, #ddd);
+        }
+
+        /* Privacy Notice */
+        .privacy-notice {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1.5px solid #93c5fd;
+            border-radius: 12px;
+            margin-bottom: 32px;
+        }
+
+        .privacy-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .privacy-content {
+            text-align: left;
+            flex: 1;
+        }
+
+        .privacy-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 2px;
+        }
+
+        .privacy-desc {
+            font-size: 11px;
+            color: #3b82f6;
+            line-height: 1.4;
+        }
+
+        /* Timer */
+        .timer {
+            font-size: 56px;
+            font-weight: 800;
+            color: #333;
+            margin-bottom: 32px;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -1px;
+        }
+
+        .timer.recording {
+            color: #ff6b35;
+            animation: pulse 2s infinite;
+        }
+
+        .timer.warning {
+            color: #f59e0b;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Advanced Soundwave Canvas */
+        .soundwave-canvas {
+            width: 100%;
+            height: 120px;
+            margin-bottom: 32px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            background: transparent;
+        }
+
+        .soundwave-canvas.active {
+            opacity: 1;
+        }
+
+        /* Record Button */
+        .record-button-wrapper {
+            margin-bottom: 32px;
+        }
+
+        #recordBtn {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 48px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(255, 107, 53, 0.2);
+            position: relative;
+        }
+
+        #recordBtn.ready {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+        }
+
+        #recordBtn.ready:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 32px rgba(255, 107, 53, 0.3);
+        }
+
+        #recordBtn.ready:active {
+            transform: scale(0.95);
+        }
+
+        #recordBtn.recording {
+            background: #ef4444;
+            animation: recordPulse 1.5s infinite;
+        }
+
+        #recordBtn.recording::after {
+            content: '';
+            position: absolute;
+            inset: -12px;
+            border-radius: 50%;
+            border: 3px solid #ef4444;
+            opacity: 0;
+            animation: ripple 1.5s infinite;
+        }
+
+        @keyframes recordPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes ripple {
+            0% {
+                opacity: 0.6;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.4);
+            }
+        }
+
+        #recordBtn.processing {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .button-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 16px;
+            font-weight: 500;
+        }
+
+        /* Status */
+        .status {
+            min-height: 24px;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 32px;
+        }
+
+        .status.error {
+            color: #ef4444;
+        }
+
+        /* Tone Selector */
+        .tone-section {
+            text-align: left;
+        }
+
+        .tone-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tone-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .tone-grid .tone-btn:nth-last-child(-n+2) {
+            grid-column: span 1;
+        }
+
+        .tone-grid .tone-btn:nth-child(5),
+        .tone-grid .tone-btn:nth-child(6) {
+            grid-column: span 1;
+        }
+
+        .tone-btn {
+            padding: 16px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            color: #666;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .tone-btn:hover {
+            border-color: #ff6b35;
+            background: #fff7f5;
+        }
+
+        .tone-btn.active {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .tone-btn[data-tone="brain_dump"] {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            border-color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tone-btn[data-tone="brain_dump"]::before {
+            content: '✨';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 12px;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .tone-btn[data-tone="brain_dump"]:hover {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+        }
+
+        .tone-btn[data-tone="brain_dump"].active {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4);
+        }
+
+        .tone-btn[data-tone="study_buddy"] {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tone-btn[data-tone="study_buddy"]::before {
+            content: '📚';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 12px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .tone-btn[data-tone="study_buddy"]:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        .tone-btn[data-tone="study_buddy"].active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        .tone-btn .tone-name {
+            display: block;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .tone-btn .tone-desc {
+            display: block;
+            font-size: 12px;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        /* Results Section */
+        .results {
+            display: none;
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 0 40px;
+        }
+
+        .results.visible {
+            display: block;
+        }
+
+        .result-section {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toggle-btn, .copy-btn {
+            padding: 8px 16px;
+            border: 1.5px solid #e5e7eb;
+            background: white;
+            color: #666;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover, .copy-btn:hover {
+            border-color: #ff6b35;
+            color: #ff6b35;
+        }
+
+        .copy-btn.copied {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        .result-box {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 24px;
+            line-height: 1.8;
+            color: #374151;
+            font-size: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            transition: all 0.3s ease;
+        }
+
+        .result-box.brain-dump {
+            background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+            border: 2px solid #e9d5ff;
+        }
+
+        .result-box.study-buddy {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border: 2px solid #bbf7d0;
+        }
+
+        .result-box.hidden {
+            display: none;
+        }
+
+        /* Rewrite Controls */
+        .rewrite-controls {
+            background: linear-gradient(135deg, #fff7f5 0%, #fff 100%);
+            border-radius: 24px;
+            padding: 32px;
+            margin-top: 24px;
+            border: 1.5px solid #ffe8e0;
+        }
+
+        .rewrite-controls p {
+            margin-bottom: 16px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        #rewriteBtn {
+            width: 100%;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        #rewriteBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        #rewriteBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Security Footer */
+        .security-footer {
+            max-width: 1000px;
+            margin: 80px auto 60px;
+            padding: 0 40px;
+        }
+
+        .security-features {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .security-feature {
+            text-align: center;
+            padding: 24px 16px;
+        }
+
+        .feature-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .feature-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+        }
+
+        .feature-desc {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 20px;
+            }
+
+            .hero {
+                padding: 60px 20px 40px;
+            }
+
+            .hero-title {
+                font-size: 48px;
+            }
+
+            .hero-subtitle {
+                font-size: 18px;
+            }
+
+            .security-badge {
+                margin-bottom: 36px;
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .privacy-notice {
+                padding: 10px 14px;
+                margin-bottom: 24px;
+            }
+
+            .privacy-title {
+                font-size: 12px;
+            }
+
+            .privacy-desc {
+                font-size: 10px;
+            }
+
+            .recording-card {
+                padding: 40px 28px;
+                border-radius: 24px;
+            }
+
+            .timer {
+                font-size: 48px;
+            }
+
+            .soundwave-canvas {
+                height: 80px;
+                margin-bottom: 24px;
+            }
+
+            #recordBtn {
+                width: 100px;
+                height: 100px;
+                font-size: 40px;
+            }
+
+            .tone-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results {
+                padding: 0 20px;
+            }
+
+            .result-section {
+                padding: 24px;
+            }
+
+            .security-footer {
+                margin: 60px auto 40px;
+                padding: 0 20px;
+            }
+
+            .security-features {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+
+            .security-feature {
+                padding: 20px 12px;
+            }
+
+            .feature-icon {
+                font-size: 32px;
+            }
+
+            .feature-title {
+                font-size: 14px;
+            }
+
+            .feature-desc {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">🎙️</div>
+            AudioPen
+        </div>
+        <div class="badge">
+            <span>🏆</span>
+            #1 Product of the Day
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1 class="hero-title">
+            Go from fuzzy thought<br>to clear text. <span class="highlight">Fast.</span>
+        </h1>
+        <p class="hero-subtitle">AudioPen turns your voice notes into structured, perfectly edited text.</p>
+        <p class="hero-tagline">Just speak. Let AudioPen do the rest.</p>
+
+        <!-- Security Badge -->
+        <div class="security-badge">
+            <span class="security-icon">🔒</span>
+            <span class="security-text">
+                <strong>Privacy First:</strong> Your audio is processed instantly and never stored. 
+                Zero data retention.
+            </span>
+        </div>
+
+        <!-- Recording Card -->
+        <div class="recording-card">
+            <!-- Privacy Notice -->
+            <div class="privacy-notice">
+                <div class="privacy-icon">🛡️</div>
+                <div class="privacy-content">
+                    <div class="privacy-title">End-to-End Privacy</div>
+                    <div class="privacy-desc">Audio processed in real-time • Deleted immediately • Never stored</div>
+                </div>
+            </div>
+
+            <div class="timer" id="timer">15:00</div>
+            
+            <!-- Advanced Soundwave Visualization -->
+            <canvas id="soundwaveCanvas" class="soundwave-canvas"></canvas>
+            
+            <div class="record-button-wrapper">
+                <button id="recordBtn" class="ready">🎙️</button>
+                <div class="button-label" id="buttonLabel">Click to start recording</div>
+            </div>
+            
+            <div id="status" class="status"></div>
+
+            <div class="tone-section">
+                <div class="tone-label">Choose Your Style</div>
+                <div class="tone-grid">
+                    <button class="tone-btn active" data-tone="professional">
+                        <span class="tone-name">Professional</span>
+                        <span class="tone-desc">Formal business tone</span>
+                    </button>
+                    <button class="tone-btn" data-tone="casual">
+                        <span class="tone-name">Casual</span>
+                        <span class="tone-desc">Relaxed & friendly</span>
+                    </button>
+                    <button class="tone-btn" data-tone="bullet_notes">
+                        <span class="tone-name">Bullet Notes</span>
+                        <span class="tone-desc">Clear key points</span>
+                    </button>
+                    <button class="tone-btn" data-tone="email">
+                        <span class="tone-name">Email</span>
+                        <span class="tone-desc">Ready to send</span>
+                    </button>
+                    <button class="tone-btn" data-tone="brain_dump">
+                        <span class="tone-name">🧠 Brain Dump</span>
+                        <span class="tone-desc">Actionable insights</span>
+                    </button>
+                    <button class="tone-btn" data-tone="study_buddy">
+                        <span class="tone-name">🎓 Study Buddy</span>
+                        <span class="tone-desc">Lecture notes & quiz</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="results">
+        <!-- Transcript -->
+        <div class="result-section">
+            <div class="result-header">
+                <h3 class="result-title">📝 Original Transcript</h3>
+                <div class="header-buttons">
+                    <button class="toggle-btn" id="toggleTranscript">Hide</button>
+                    <button class="copy-btn" data-copy="transcript">Copy</button>
+                </div>
+            </div>
+            <div id="transcript" class="result-box"></div>
+        </div>
+
+        <!-- Rewritten Output -->
+        <div class="result-section">
+            <div class="result-header">
+                <h3 class="result-title">✨ Rewritten Output</h3>
+                <div class="header-buttons">
+                    <button class="copy-btn" data-copy="output">Copy</button>
+                </div>
+            </div>
+            <div id="output" class="result-box"></div>
+        </div>
+
+        <!-- Re-run with different tone -->
+        <div class="rewrite-controls">
+            <p>💡 Want to try a different style? Select a new tone above and click:</p>
+            <button id="rewriteBtn">Rewrite with New Tone</button>
+        </div>
+    </div>
+
+    <!-- Security Footer -->
+    <div class="security-footer">
+        <div class="security-features">
+            <div class="security-feature">
+                <div class="feature-icon">⚡</div>
+                <div class="feature-title">Instant Processing</div>
+                <div class="feature-desc">Real-time transcription with zero latency</div>
+            </div>
+            <div class="security-feature">
+                <div class="feature-icon">🗑️</div>
+                <div class="feature-title">Auto-Delete</div>
+                <div class="feature-desc">Audio deleted immediately after processing</div>
+            </div>
+            <div class="security-feature">
+                <div class="feature-icon">🔐</div>
+                <div class="feature-title">No Storage</div>
+                <div class="feature-desc">Your recordings never touch our servers</div>
+            </div>
+            <div class="security-feature">
+                <div class="feature-icon">✅</div>
+                <div class="feature-title">GDPR Compliant</div>
+                <div class="feature-desc">Full data privacy protection guaranteed</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
